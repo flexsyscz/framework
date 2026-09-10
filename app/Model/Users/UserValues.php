@@ -7,12 +7,11 @@ namespace App\Model\Users;
 use Flexsyscz\Model\Values;
 
 
-final class UserValues implements Values
+final readonly class UserValues implements Values
 {
 	public function __construct(
-		public readonly string $username,
-		public readonly string $password,
-	)
-	{
+		public string $username,
+		public string $password,
+	) {
 	}
 }

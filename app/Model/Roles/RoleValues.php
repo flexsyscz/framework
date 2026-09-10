@@ -7,13 +7,13 @@ namespace App\Model\Roles;
 use Flexsyscz\Model\Values;
 
 
-final class RoleValues implements Values
+final readonly class RoleValues implements Values
 {
 	public function __construct(
-		public readonly string $name,
-		public readonly ?string $module = null,
-		public readonly ?string $title = null,
-		public readonly ?string $description = null,
+		public string $name,
+		public ?string $module = null,
+		public ?string $title = null,
+		public ?string $description = null,
 	) {
 	}
 }

@@ -61,7 +61,9 @@ export default class LoadingIndicatorExtension {
 			this.progressbarValue = 0
 
 			const progressbar = event.detail.options.loadingIndicator?.querySelector('.progress-bar')
-			progressbar.style.width = 0
+			if (progressbar) {
+				progressbar.style.width = 0
+			}
 		}, 500)
 	}
 

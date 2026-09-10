@@ -7,6 +7,7 @@ namespace App\UI\Admin\Dashboard;
 use App\UI\Accessory\Datagrids\Users\UsersDatagrid;
 use App\UI\Accessory\Datagrids\Users\UsersDatagridFactory;
 use App\UI\Accessory\Presenters\BasePresenter;
+use Flexsyscz\Application\UI\Accessory\JsScope;
 use Flexsyscz\Security\Authorizator\Traits\AuthenticationRequired;
 
 
@@ -16,6 +17,7 @@ use Flexsyscz\Security\Authorizator\Traits\AuthenticationRequired;
 final class DashboardPresenter extends BasePresenter
 {
 	use AuthenticationRequired;
+	use JsScope;
 
 	private UsersDatagridFactory $usersDatagridFactory;
 

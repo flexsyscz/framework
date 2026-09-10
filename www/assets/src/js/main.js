@@ -2,6 +2,7 @@ import netteForms from './core/netteForms';
 import naja from "naja/dist/Naja";
 import LoadingIndicatorExtension from './core/loadingIndicatorExtension';
 import front_loader from "./ui/front/_loader";
+import admin_loader from "./ui/admin/_loader";
 import Bootstrap from "./core/bootstrap"
 import data from "bootstrap/js/src/dom/data";
 import datagrid from "@flexsyscz/datagrids";
@@ -32,6 +33,7 @@ class App {
 			let scope = html.dataset.scope
 			if (scope) {
 				front_loader(scope)
+				admin_loader(scope)
 			}
 		}
 	}

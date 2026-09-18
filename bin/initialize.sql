@@ -39,7 +39,8 @@ CREATE TABLE `users` (
 	                     `created_at` datetime NOT NULL,
 	                     `updated_at` datetime DEFAULT NULL,
 	                     `deleted_at` datetime DEFAULT NULL,
-	                     PRIMARY KEY (`id`)
+	                     PRIMARY KEY (`id`),
+	                     UNIQUE KEY `username` (`username`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_czech_ci;
 
 INSERT INTO `users` (`id`, `username`, `password`, `created_at`, `updated_at`, `deleted_at`) VALUES

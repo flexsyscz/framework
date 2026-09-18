@@ -3,6 +3,7 @@
 /config/local.neon
 /www/assets/dist
 /git-version.sh
+/log
 /vendor
 /temp
 /node_modules

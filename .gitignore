@@ -10,3 +10,4 @@
 /.claude
 /config/.adminer
 /config/.debug
+/www/adminer/adminer.css

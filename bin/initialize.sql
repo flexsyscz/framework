@@ -44,7 +44,7 @@ CREATE TABLE `users` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_czech_ci;
 
 INSERT INTO `users` (`id`, `username`, `password`, `created_at`, `updated_at`, `deleted_at`) VALUES
-	('a5daf9fb-ee9e-11ef-ab78-525400f7d77d',	'demo',	'$2y$10$lUbI0NMIJY/F2QcTS/l6vudS69KmKO9HOGVYrmlaZn9lZOqB55FHi',	NOW(),	NULL,	NULL);
+	('a5daf9fb-ee9e-11ef-ab78-525400f7d77d',	'demo',	'$2y$12$N64SOonKuqGzkj3dzB/1yOOMrasSrD0Y0Ja3ENi5nAzHjB4Xw0jHy',	NOW(),	NULL,	NULL);
 
 DROP TABLE IF EXISTS `users_x_roles`;
 CREATE TABLE `users_x_roles` (

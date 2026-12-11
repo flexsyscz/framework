@@ -3,10 +3,10 @@
 /config/local.neon
 /www/assets/dist
 /git-version.sh
-/log
-/vendor
-/temp
 /node_modules
+/.env
 /.parcel-cache
 /version
 /.claude
+/config/.adminer
+/config/.debug

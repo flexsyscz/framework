@@ -37,7 +37,7 @@ class Bootstrap
 		if (file_exists($debugEnablerFile)) {
 			$contents = @file_get_contents($debugEnablerFile);
 			if ($contents !== false) {
-				$debugMode = explode("\n", $contents);
+				$debugMode = $contents === 'true' ? true : explode("\n", $contents);
 			}
 		}
 

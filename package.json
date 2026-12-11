@@ -1,6 +1,6 @@
 {
 	"name": "flexsyscz-framework",
-	"version": "1.0.0",
+	"version": "2.2",
 	"default": "www/assets/dist/js/main.js",
 	"targets": {
 		"default": {
@@ -10,19 +10,24 @@
 	},
 	"scripts": {
 		"watch": "parcel watch",
-		"build": "parcel build"
+		"build": "npm run assets && npm run css && parcel build",
+		"css": "sass www/assets/src/sass/main.scss www/assets/dist/css/main.css --style=compressed --load-path=node_modules",
+		"css:watch": "sass --watch www/assets/src/sass/main.scss:www/assets/dist/css/main.css --load-path=node_modules",
+		"assets": "npm run assets:img && npm run assets:fonts",
+		"assets:img": "mkdir -p www/assets/src/img www/assets/dist/images && cp -R www/assets/src/img/. www/assets/dist/images/",
+		"assets:fonts": "mkdir -p www/assets/dist/fonts/bootstrap-icons && cp -R node_modules/bootstrap-icons/font/fonts/. www/assets/dist/fonts/bootstrap-icons/"
 	},
 	"devDependencies": {
 		"parcel": "^2.13"
 	},
 	"dependencies": {
-		"@fortawesome/fontawesome-free": "^6.7",
+		"@flexsyscz/datagrids": "v2.1.2",
 		"bootstrap": "^5.3",
+		"bootstrap-icons": "^1.13.2",
 		"flatpickr": "^4.6",
-		"moment": "^2.30",
+		"moment": "^2.31",
 		"naja": "^3.2",
 		"nette-forms": "^3.5",
-		"sass": "^1.83",
-		"@flexsyscz/datagrids": "^2.0"
+		"sass": "^1.83"
 	}
 }

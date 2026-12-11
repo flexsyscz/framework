@@ -34,7 +34,7 @@
 		"flexsyscz/model": "^2.0",
 		"flexsyscz/localization": "^2.0",
 		"flexsyscz/forms": "^2.0",
-		"flexsyscz/datagrids": "^2.0",
+		"flexsyscz/datagrids": "v2.1.2",
 		"ramsey/uuid": "^4.9",
 		"dg/adminer-custom": "^3.3"
 	},
@@ -51,6 +51,9 @@
 	},
 	"minimum-stability": "stable",
 	"config": {
+		"platform": {
+			"php": "8.4"
+		},
 		"allow-plugins": {
 			"symfony/thanks": true,
 			"dealerdirect/phpcodesniffer-composer-installer": true

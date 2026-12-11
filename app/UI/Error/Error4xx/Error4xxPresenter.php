@@ -66,8 +66,9 @@ final class Error4xxPresenter extends Nette\Application\UI\Presenter
 	private function resolveLocale(): string
 	{
 		$path = trim($this->getHttpRequest()->getUrl()->getPath(), '/');
-		$firstSegment = explode('/', $path)[0];
+		$segments = explode('/', $path);
+		$locale = $segments[0] === 'admin' ? ($segments[1] ?? '') : $segments[0];
 
-		return Languages::fromLocale($firstSegment)->getShortCode();
+		return (Languages::tryFromLocale($locale) ?? Languages::Czech)->getShortCode();
 	}
 }

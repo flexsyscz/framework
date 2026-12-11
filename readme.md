@@ -11,4 +11,4 @@ and components (datagrids, forms etc.).
 Requirements
 ------------
 
-This project is compatible with Nette 3.2 and requires PHP 8.1.
+This project is compatible with Nette 3.3 and requires PHP 8.4.

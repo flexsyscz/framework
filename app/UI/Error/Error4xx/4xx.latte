@@ -1,10 +1,10 @@
 {templateType App\UI\Error\Error4xx\Error4xxTemplate}
 
 {block content}
-	<div class="error-block">
-		<span class="error-code">{$httpCode}</span>
-		<h1 class="error-title">{$errorTitle}</h1>
-		<p class="error-text">{$errorDescription}</p>
-		<a n:href=":Front:Spaces: locale => $locale" class="error-back">{$backLabel}</a>
+	<div class="container py-5 text-center">
+		<p class="display-1 fw-bold">{$httpCode}</p>
+		<h1>{$errorTitle}</h1>
+		<p class="lead">{$errorDescription}</p>
+		<a n:href=":Front:Home: locale => $locale" class="btn btn-primary">{$backLabel}</a>
 	</div>
 {/block}

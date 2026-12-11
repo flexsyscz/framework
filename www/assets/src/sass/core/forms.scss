@@ -15,9 +15,9 @@ form {
 			font-variant: normal;
 			text-rendering: auto;
 			line-height: 1;
-			font-family: 'Font Awesome 6 Free';
-			font-weight: 900;
-			content: "\f071";
+			font-family: $bootstrap-icons-font;
+			font-weight: normal;
+			content: map-get($bootstrap-icons-map, "exclamation-triangle-fill");
 			margin-right: .5rem;
 		}
 	}

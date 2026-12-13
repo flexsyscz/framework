@@ -28,6 +28,7 @@
 				</div>
 				<div class="col-12 col-lg-6 text-end">
 					{_'!app.version'}
+					<span n:if="$version->isKnown()" class="text-secondary" title="{$version->date}">· {$version->version}</span>
 				</div>
 			</div>
 		</div>

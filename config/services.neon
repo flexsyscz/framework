@@ -21,3 +21,4 @@ search:
 services:
 	- App\Core\RouterFactory::createRouter
 	- App\Security\Authentication\Authenticator
+	- App\Core\Version::fromFile(%rootDir%/version)

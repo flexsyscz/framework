@@ -2,7 +2,6 @@
 /package-lock.json
 /config/local.neon
 /www/assets/dist
-/git-version.sh
 /node_modules
 /.env
 /.parcel-cache

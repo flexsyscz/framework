@@ -13,7 +13,14 @@
 					<div class="card-footer bg-light text-secondary">
 						<div class="d-flex">
 							<div class="flex-grow-1">
-								<small><i class="bi bi-git me-2"></i>{_'version'}</small>
+								<small>
+									<i class="bi bi-git me-2"></i>
+									{if $version->isKnown()}
+										<strong>{$version->version}</strong><span n:if="$version->date"> ({$version->date})</span>
+									{else}
+										{_'versionUnknown'}
+									{/if}
+								</small>
 							</div>
 							<div class="ms-4">
 								{block progressBar}

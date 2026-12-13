@@ -57,6 +57,7 @@ Serverová část `www/deploy/runner.php` (bez Nette i vendor/, přes web dostup
 - Akce: `status`, `cache`, `before` (údržba → `www/index.php` vrací 503 přes `www/deploy/maintenance.php`, po 30 min se příznak ignoruje, IP z `config/.debug` projdou), `after` (cache + konec údržby), `vendor`.
 - `trigger.sh pack` sestaví `temp/deploy/vendor.zip` s `--no-dev` mimo lokální vendor/. Zip se nahraje přes FTP do `temp/deploy/` na serveru, pak akce `vendor` vymění `vendor/`. Samotný `vendor/` se pak přes FTP nenahrává.
 - Postup: `pack` → `before` → FTP upload → `vendor` → `after`. Záznam volání v `log/deploy.log`.
+- `bin/deploy/git-version.sh [--dir <git repo>]` zapíše `version` do kořene projektu (mimo git) ve formátu `<git describe --tags> | <datum commitu>`. `--dir` pro servery, kde je git checkout jinde než aplikace. Soubor čte `App\Core\Version` (služba v `services.neon`), šablony ho mají v `$version` (patička layoutu, přihlášení).
 
 ## Struktura
 

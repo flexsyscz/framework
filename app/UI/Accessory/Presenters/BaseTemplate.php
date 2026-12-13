@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\UI\Accessory\Presenters;
 
+use App\Core\Version;
 use App\Model;
 use App\Model\Languages\Languages;
 use App\Security\Authentication\UserIdentity;
@@ -22,4 +23,5 @@ abstract class BaseTemplate extends Template
 	public User|LoggedUser $user;
 	public ?Model\Users\User $userEntity;
 	public UserIdentity|IIdentity|null $identity;
+	public Version $version;
 }

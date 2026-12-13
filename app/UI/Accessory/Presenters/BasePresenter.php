@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\UI\Accessory\Presenters;
 
+use App\Core\Version;
 use App\Model\Languages\Languages;
 use App\Model\Users\User;
 use Flexsyscz\Application\UI\Presenters\Presenter;
@@ -16,6 +17,14 @@ use Flexsyscz\Security\User\LoggedUser;
 abstract class BasePresenter extends Presenter
 {
 	use PresenterCompositionTrait;
+
+	private Version $version;
+
+
+	final public function injectVersion(Version $version): void
+	{
+		$this->version = $version;
+	}
 
 
 	public function checkRequirements(mixed $element): void
@@ -48,6 +57,7 @@ abstract class BasePresenter extends Presenter
 
 		$language = Languages::tryFrom($this->translatorNamespace->translator->getLanguage());
 		$this->template->language = $language;
+		$this->template->version = $this->version;
 
 		if (method_exists($this, 'setJsScope')) {
 			$this->setJsScope();

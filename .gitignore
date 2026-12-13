@@ -11,3 +11,5 @@
 /config/.adminer
 /config/.debug
 /www/adminer/adminer.css
+/config/.deploy
+/bin/deploy/*.env

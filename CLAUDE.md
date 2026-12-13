@@ -47,6 +47,17 @@ Lokální přepínače (v gitu ignorované, nikdy nepatří na produkci):
 - `config/.debug` – debug režim: buď přesně `true` bez koncového řádku (`printf true > config/.debug`), nebo seznam IP po řádcích. V Dockeru použijte `true`, požadavky nechodí z localhostu.
 - `config/.adminer` – pouhá existence souboru zpřístupní Adminer i mimo localhost.
 
+## Deploy (FTP)
+
+Serverová část `www/deploy/runner.php` (bez Nette i vendor/, přes web dostupný jen tento soubor), lokální spouštěč `bin/deploy/trigger.sh` (`-h` = nápověda).
+
+- Runner je vypnutý (404), dokud na serveru neexistuje `config/.deploy` (vzor `config/.deploy.example`): 1. řádek token (min. 32 znaků, `openssl rand -hex 32`), další řádky volitelně povolené IP. Soubor se do FTP deploye nezahrnuje.
+- Profil cíle `bin/deploy/<cíl>.env` (vzor `production.env.example`, v gitu ignorovaný): `URL`, `TOKEN`, `INSECURE` (`-k` pro vlastní certifikáty ve vnitřní síti).
+- `config/deploy.ini` (v gitu): `[cache] keep[]` – glob vzory relativně k `temp/cache`, které akce `cache`/`after`/`vendor` nesmažou.
+- Akce: `status`, `cache`, `before` (údržba → `www/index.php` vrací 503 přes `www/deploy/maintenance.php`, po 30 min se příznak ignoruje, IP z `config/.debug` projdou), `after` (cache + konec údržby), `vendor`.
+- `trigger.sh pack` sestaví `temp/deploy/vendor.zip` s `--no-dev` mimo lokální vendor/. Zip se nahraje přes FTP do `temp/deploy/` na serveru, pak akce `vendor` vymění `vendor/`. Samotný `vendor/` se pak přes FTP nenahrává.
+- Postup: `pack` → `before` → FTP upload → `vendor` → `after`. Záznam volání v `log/deploy.log`.
+
 ## Struktura
 
 - `app/Bootstrap.php` – start aplikace, načtení konfigurace v pořadí `local`, `common`, `model`, `services`
@@ -65,6 +76,7 @@ Lokální přepínače (v gitu ignorované, nikdy nepatří na produkci):
 - **Presentery:** dědí z `BasePresenter`, mají typovanou šablonu `*Template` (z `BaseTemplate`). Vlastní konstruktor musí volat `parent::__construct()`, jinak se nenačtou výchozí překlady.
 - **Oprávnění:** traity z `flexsyscz/security` dodávají `checkPermissions()`, kterou volá `BasePresenter` (např. `AuthenticationRequired`).
 - **Formuláře:** továrna `*FormFactory` nad `App\UI\Accessory\Forms\FormFactory` + třída `*FormValues`.
+- **Hlášky mimo překlady** (deploy, skripty v `bin/`, nápovědy CLI) vždy anglicky, komentáře v kódu mohou zůstat česky.
 - **Překlady:** složka `translations/` vedle třídy s `cs_CZ.neon` a `en_US.neon`, třída používá `TranslatedComponent`. Udržovat oba jazyky; výchozí je čeština. Klíč `!app.…` míří do výchozího jmenného prostoru.
 - **JavaScript:** trait `JsScope` předá název presenteru do `data-scope`; modul stránky se registruje v `www/assets/src/js/ui/{front,admin}/_loader.js`.
 

@@ -1,0 +1,18 @@
+# Přístup k www/deploy/runner.php – zkopírujte jako config/.deploy JEN na cílový server.
+# Soubor config/.deploy je v gitu ignorovaný a nesmí se nahrávat FTP deployem
+# (jinak by se token přepsal nebo dostal do repozitáře).
+#
+# Dokud config/.deploy neexistuje nebo nemá platný token, runner odpovídá 404.
+# Prázdné řádky a řádky začínající # se ignorují.
+#
+# 1. řádek: tajný token, min. 32 znaků. Vygenerovat:
+#   openssl rand -hex 32
+# Stejnou hodnotu dejte do TOKEN= v lokálním profilu bin/deploy/<cíl>.env.
+# Hodnota níže je záměrně krátká, takže nezměněná kopie runner nezapne.
+CHANGE_ME
+
+# Další řádky (nepovinné): povolené IP adresy klienta, jedna na řádek.
+# Když žádná není uvedena, přístup je povolen odkudkoli (stačí platný token).
+# Porovnává se REMOTE_ADDR, za proxy/CDN tedy adresa proxy.
+#203.0.113.10
+#10.0.0.5

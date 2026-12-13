@@ -1,0 +1,6 @@
+# Z adresáře je přes web dostupný jen runner.php (maintenance.php se jen vkládá z index.php)
+Require all denied
+
+<Files "runner.php">
+	Require all granted
+</Files>

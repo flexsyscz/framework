@@ -2,6 +2,7 @@
 
 Kostra webové aplikace nad Nette, která integruje vlastní rozšiřující knihovny `flexsyscz/*`.
 Slouží jako výchozí projekt pro nové aplikace, ne jako knihovna.
+Vydávání verzí (tagy, větve `release/X.Y`) se řídí nadřazeným `../CLAUDE.md`, ostatní pravidla knihoven pro framework neplatí.
 
 - PHP 8.4+, Nette 3.x, Latte 3.1, Nextras ORM/DBAL, MariaDB 11.4
 - Frontend: Parcel, Bootstrap 5, Sass, Naja (AJAX), nette-forms

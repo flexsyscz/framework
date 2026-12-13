@@ -6,8 +6,7 @@
 set -u
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
-ROOT_DIR=$(cd "$SCRIPT_DIR/../.." && pwd)
-TIMEOUT=600
+. "$SCRIPT_DIR/common.sh"
 
 usage() {
 	cat <<'EOF'
@@ -21,6 +20,7 @@ Server actions (HTTP POST to www/deploy/runner.php):
   before   turn maintenance mode on (site returns 503) – run before the FTP upload
   after    clear cache, reset OPcache and turn maintenance mode off – run after the upload
   vendor   extract the uploaded temp/deploy/vendor.zip and atomically replace vendor/
+  (schema  is used by db-checker.sh, see: sh bin/deploy/db-checker.sh -h)
 
 Local actions:
   pack     build temp/deploy/vendor.zip (composer install --no-dev) in a separate
@@ -57,28 +57,7 @@ FTP deployment flow:
 EOF
 }
 
-fail() {
-	echo "Error: $1" >&2
-	exit "${2:-2}"
-}
-
-say() {
-	[ "$QUIET" = 1 ] || echo "$@"
-}
-
-
 # --- pack ---------------------------------------------------------------------
-
-composer_run() {
-	if command -v docker >/dev/null 2>&1 \
-		&& (cd "$ROOT_DIR" && docker compose ps --status running --services 2>/dev/null) | grep -qx php; then
-		(cd "$ROOT_DIR" && docker compose exec -T php composer "$@")
-	elif command -v composer >/dev/null 2>&1; then
-		(cd "$ROOT_DIR" && composer "$@")
-	else
-		fail "Composer is not available (neither the php container nor a local composer)." 1
-	fi
-}
 
 pack() {
 	command -v zip >/dev/null 2>&1 || fail "The zip program is missing." 1
@@ -114,32 +93,11 @@ pack() {
 }
 
 
-# --- požadavek na runner ------------------------------------------------------
-
-request() {
-	if command -v curl >/dev/null 2>&1; then
-		set -- -sS -X POST --max-time "$TIMEOUT" \
-			-H "X-Deploy-Token: $TOKEN" --data "action=$ACTION"
-		[ "$INSECURE" = 1 ] && set -- "$@" --insecure
-		curl "$@" "$URL"
-	elif command -v wget >/dev/null 2>&1; then
-		set -- -q -O - --content-on-error --tries=1 --timeout="$TIMEOUT" \
-			--header="X-Deploy-Token: $TOKEN" --post-data="action=$ACTION"
-		[ "$INSECURE" = 1 ] && set -- "$@" --no-check-certificate
-		wget "$@" "$URL"
-	else
-		fail "Neither curl nor wget is available." 3
-	fi
-}
-
-
 # --- argumenty ----------------------------------------------------------------
 
 OPT_URL=
 OPT_TOKEN=
 OPT_INSECURE=
-QUIET=0
-
 while getopts "u:t:kqh" opt; do
 	case "$opt" in
 		u) OPT_URL=$OPTARG ;;
@@ -166,26 +124,10 @@ case "$ACTION" in
 	*) fail "Unknown action '$ACTION' (status, cache, before, after, vendor, pack)." ;;
 esac
 
-URL=
-TOKEN=${DEPLOY_TOKEN:-}
-INSECURE=0
-PROFILE="$SCRIPT_DIR/$TARGET.env"
-if [ -f "$PROFILE" ]; then
-	# shellcheck disable=SC1090
-	. "$PROFILE"
-elif [ -z "$OPT_URL" ]; then
-	fail "Profile bin/deploy/$TARGET.env does not exist (template: bin/deploy/production.env.example), or pass -u and -t."
-fi
-
-[ -n "$OPT_URL" ] && URL=$OPT_URL
-[ -n "$OPT_TOKEN" ] && TOKEN=$OPT_TOKEN
-[ -n "$OPT_INSECURE" ] && INSECURE=$OPT_INSECURE
-
-[ -n "$URL" ] || fail "Runner URL is missing."
-[ -n "$TOKEN" ] || fail "Token is missing."
+load_profile "$TARGET" "$OPT_URL" "$OPT_TOKEN" "$OPT_INSECURE"
 
 say "→ $TARGET: $ACTION ($URL)"
-BODY=$(request)
+BODY=$(runner_request "$ACTION")
 RC=$?
 
 if [ -z "$BODY" ]; then

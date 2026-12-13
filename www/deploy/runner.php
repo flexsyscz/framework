@@ -1,10 +1,11 @@
 <?php
 
 /**
- * Deploy runner – serverová část nasazení, volá ji bin/deploy/trigger.sh.
+ * Deploy runner – serverová část nasazení, volají ho bin/deploy/trigger.sh a db-checker.sh.
  *
  * Záměrně nezávisí na Nette ani na vendor/: musí fungovat i s neplatnou cache
- * nebo během výměny vendor/.
+ * nebo během výměny vendor/. Jedinou výjimkou je akce `schema`, která spouští
+ * aplikaci kvůli připojení k databázi.
  *
  * Ve výchozím stavu je vypnutý (odpovídá 404). Zapíná ho soubor config/.deploy
  * (jen na serveru, mimo git):
@@ -19,6 +20,9 @@
  *   before  zapne režim údržby (temp/deploy/maintenance → www/index.php vrací 503)
  *   after   smaže cache a vypne režim údržby
  *   vendor  rozbalí temp/deploy/vendor.zip a atomicky vymění vendor/
+ *   schema  normalizovaný výpis struktury databáze (text/plain), viz App\Core\Database\Schema
+ *
+ * Z příkazové řádky (bez tokenu, lokálně): php www/deploy/runner.php <akce>
  */
 
 declare(strict_types=1);
@@ -32,7 +36,12 @@ final class DeployRunner
 		'before' => 'before',
 		'after' => 'after',
 		'vendor' => 'vendor',
+		'schema' => 'schema',
 	];
+
+	/** akce jen pro čtení, neberou zámek */
+	private const array ReadOnlyActions = ['status', 'schema'];
+	private const int LockedCode = 409;
 
 	private readonly string $tempDir;
 	private readonly string $deployDir;
@@ -42,6 +51,13 @@ final class DeployRunner
 	/** @var list<string> glob vzory relativně k temp/cache, které se nemažou */
 	private array $cacheKeep = [];
 
+	/** @var list<string> vzory názvů tabulek, které akce schema vynechá */
+	private array $dbIgnore = [];
+	private string $dbSchema = 'public';
+
+	/** @var resource|null */
+	private $lock = null;
+
 
 	public function __construct(
 		private readonly string $rootDir,
@@ -49,6 +65,15 @@ final class DeployRunner
 		$this->tempDir = $rootDir . '/temp';
 		$this->deployDir = $this->tempDir . '/deploy';
 		$this->startedAt = microtime(true);
+	}
+
+
+	public function __destruct()
+	{
+		if ($this->lock !== null) {
+			flock($this->lock, LOCK_UN);
+			fclose($this->lock);
+		}
 	}
 
 
@@ -79,27 +104,69 @@ final class DeployRunner
 		}
 
 		$this->action = $action;
-
-		// zámek uvolní ukončení procesu (send() končí exitem)
 		try {
-			$this->loadSettings();
-			$this->ensureDir($this->deployDir);
-			$lock = fopen($this->deployDir . '/lock', 'c');
-			if ($lock === false || !flock($lock, LOCK_EX | LOCK_NB)) {
-				$this->log('locked');
-				$this->send(409, ['error' => 'Another action is running, try again later.']);
-			}
-
-			$method = self::Actions[$action];
-			/** @var list<string> $messages */
-			$messages = $this->$method();
+			$result = $this->execute($action);
 		} catch (Throwable $e) {
 			$this->log('error: ' . $e->getMessage());
-			$this->send(500, ['error' => $e->getMessage()]);
+			$this->send($e->getCode() === self::LockedCode ? self::LockedCode : 500, ['error' => $e->getMessage()]);
 		}
 
 		$this->log('ok');
-		$this->send(200, ['messages' => $messages]);
+		if (is_string($result)) {
+			$this->sendText($result);
+		}
+
+		$this->send(200, ['messages' => $result]);
+	}
+
+
+	/**
+	 * Spuštění z příkazové řádky – bez tokenu, kdo má shell, má i přístup k souborům.
+	 * @param list<string> $argv
+	 */
+	public function handleCli(array $argv): never
+	{
+		$action = $argv[1] ?? '';
+		if (!isset(self::Actions[$action])) {
+			fwrite(STDERR, "Usage: php www/deploy/runner.php <action>\nActions: " . implode(', ', array_keys(self::Actions)) . "\n");
+			exit(2);
+		}
+
+		$this->action = $action;
+		try {
+			$result = $this->execute($action);
+		} catch (Throwable $e) {
+			$this->log('error: ' . $e->getMessage());
+			fwrite(STDERR, 'Error: ' . $e->getMessage() . "\n");
+			exit(1);
+		}
+
+		$this->log('ok');
+		echo is_string($result) ? $result : implode("\n", $result) . "\n";
+		exit(0);
+	}
+
+
+	/**
+	 * @return list<string>|string zprávy, nebo hotový textový výstup (schema)
+	 */
+	private function execute(string $action): array|string
+	{
+		$this->loadSettings();
+		if (!in_array($action, self::ReadOnlyActions, true)) {
+			// zámek uvolní ukončení procesu
+			$this->ensureDir($this->deployDir);
+			$lock = fopen($this->deployDir . '/lock', 'c');
+			if ($lock === false || !flock($lock, LOCK_EX | LOCK_NB)) {
+				throw new RuntimeException('Another action is running, try again later.', self::LockedCode);
+			}
+
+			$this->lock = $lock;
+		}
+
+		$method = self::Actions[$action];
+		/** @var list<string>|string */
+		return $this->$method();
 	}
 
 
@@ -299,6 +366,21 @@ final class DeployRunner
 	}
 
 
+	private function schema(): string
+	{
+		$autoload = $this->rootDir . '/vendor/autoload.php';
+		if (!is_file($autoload)) {
+			throw new RuntimeException('vendor/autoload.php not found, the schema action needs the application.');
+		}
+
+		require_once $autoload;
+		$container = (new App\Bootstrap)->bootWebApplication();
+		$factory = $container->getByType(App\Core\Database\Schema\SchemaDumperFactory::class);
+
+		return implode("\n", $factory->create($this->dbSchema)->dump($this->dbIgnore)) . "\n";
+	}
+
+
 	private function resetOpcache(): string
 	{
 		if (!$this->isOpcacheEnabled()) {
@@ -368,6 +450,18 @@ final class DeployRunner
 
 			$this->cacheKeep[] = $pattern;
 		}
+
+		$ignore = $settings['db']['ignore'] ?? [];
+		foreach (is_array($ignore) ? $ignore : [$ignore] as $pattern) {
+			if (($pattern = trim((string) $pattern)) !== '') {
+				$this->dbIgnore[] = $pattern;
+			}
+		}
+
+		$schema = trim((string) ($settings['db']['schema'] ?? ''));
+		if ($schema !== '') {
+			$this->dbSchema = $schema;
+		}
 	}
 
 
@@ -433,6 +527,10 @@ final class DeployRunner
 
 	private function clientIp(): string
 	{
+		if (PHP_SAPI === 'cli') {
+			return 'cli';
+		}
+
 		$ip = $_SERVER['REMOTE_ADDR'] ?? '';
 		return is_string($ip) ? $ip : '';
 	}
@@ -445,6 +543,17 @@ final class DeployRunner
 			sprintf("[%s] %s %s %s\n", date('Y-m-d H:i:s'), $this->clientIp(), $this->action, $result),
 			FILE_APPEND | LOCK_EX,
 		);
+	}
+
+
+	private function sendText(string $body): never
+	{
+		http_response_code(200);
+		header('Content-Type: text/plain; charset=utf-8');
+		header('Cache-Control: no-store');
+		header('X-Robots-Tag: noindex, nofollow');
+		echo $body;
+		exit;
 	}
 
 
@@ -472,4 +581,10 @@ final class DeployRunner
 ini_set('display_errors', '0');
 ignore_user_abort(true); // přerušené spojení (timeout klienta) nesmí zastavit rozběhnutou akci
 
-(new DeployRunner(dirname(__DIR__, 2)))->handle();
+$runner = new DeployRunner(dirname(__DIR__, 2));
+if (PHP_SAPI === 'cli') {
+	/** @var list<string> $argv */
+	$runner->handleCli($argv);
+}
+
+$runner->handle();

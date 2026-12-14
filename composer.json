@@ -34,7 +34,7 @@
 		"flexsyscz/model": "^2.1",
 		"flexsyscz/localization": "^2.1",
 		"flexsyscz/forms": "^2.0",
-		"flexsyscz/datagrids": "v2.2",
+		"flexsyscz/datagrids": "^2.2.1",
 		"ramsey/uuid": "^4.9",
 		"dg/adminer-custom": "^3.3",
 		"ext-zip": "*",

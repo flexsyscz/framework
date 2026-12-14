@@ -27,7 +27,7 @@
 		"latte/latte": "^3.1",
 		"tracy/tracy": "^2.12",
 		"flexsyscz/application": "^1.0",
-		"flexsyscz/security": "^2.1",
+		"flexsyscz/security": "^2.2",
 		"flexsyscz/flash-messages": "^2.0",
 		"flexsyscz/date-time": "^2.1",
 		"flexsyscz/file-system": "^2.2",

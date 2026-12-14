@@ -17,4 +17,3 @@ nextras.dbal:
 
 services:
 	- Nette\Caching\Cache
-	- Flexsyscz\Model\ConsistencyChecker\Checker

@@ -60,7 +60,7 @@ Serverová část `www/deploy/runner.php` (bez Nette i vendor/, přes web dostup
 - Postup: `pack` → `before` → FTP upload → `vendor` → `after`. Záznam volání v `log/deploy.log`.
 - `bin/deploy/db-checker.sh <cíl> [<reference>]` porovná strukturu databáze cíle s lokální (nebo jiným cílem), návratový kód 1 při rozdílech. Obě strany vypíše akce `schema` runneru (lokálně `php www/deploy/runner.php schema`, na cíli přes HTTP), jako jediná spouští aplikaci kvůli připojení k DB. Výpis tvoří `app/Core/Database/Schema/` (MySQL/MariaDB sjednocené, PostgreSQL). `--strict` přidá collation, engine, pořadí sloupců a komentáře, `--ignore-names` porovná indexy a cizí klíče jen podle definice. Vynechání tabulek: `config/deploy.ini` `[db] ignore[]`.
 - Sdílené funkce skriptů (profil, HTTP požadavek, PHP/Composer v kontejneru) jsou v `bin/deploy/common.sh`.
-- `bin/deploy/git-version.sh [--dir <git repo>]` zapíše `version` do kořene projektu (mimo git) ve formátu `<git describe --tags> | <datum commitu>`. `--dir` pro servery, kde je git checkout jinde než aplikace. Soubor čte `App\Core\Version` (služba v `services.neon`), šablony ho mají v `$version` (patička layoutu, přihlášení).
+- `bin/deploy/git-version.sh [--dir <git repo>]` zapíše `version` do kořene projektu (mimo git) ve formátu `<git describe --tags> | <datum commitu>`. `--dir` pro servery, kde je git checkout jinde než aplikace. Soubor čte `App\Core\Version` (služba v `services.neon`), šablony ho mají v `$version` (patička layoutu).
 
 ## Struktura
 

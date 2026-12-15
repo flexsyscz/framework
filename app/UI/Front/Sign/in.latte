@@ -13,14 +13,7 @@
 					<div class="card-footer bg-light text-secondary">
 						<div class="d-flex">
 							<div class="flex-grow-1">
-								<small>
-									<i class="bi bi-git me-2"></i>
-									{if $version->isKnown()}
-										<strong>{$version->version}</strong><span n:if="$version->date"> ({$version->date})</span>
-									{else}
-										{_'versionUnknown'}
-									{/if}
-								</small>
+								<a n:href="forgottenPassword"><i class="bi bi-question-circle me-2"></i>{_'forgottenPassword'}</a>
 							</div>
 							<div class="ms-4">
 								{block progressBar}

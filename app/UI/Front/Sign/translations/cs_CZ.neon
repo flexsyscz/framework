@@ -1,4 +1,9 @@
 title:
 	in: Přihlášení
+	forgottenPassword: Zapomenuté heslo
 signIn: Přihlašte se ke svému účtu
-versionUnknown: verze neuvedena
+forgottenPassword: "Zapomněl(a) jste své heslo?"
+forgottenPasswordInfo: "Zadejte uživatelské jméno nebo e-mail a my vám pošleme odkaz, přes který si nastavíte nové heslo."
+backToSignIn: Zpět na přihlášení
+flashes:
+	resetLinkSent: "Pokud účet existuje, poslali jsme na jeho e-mail odkaz pro obnovu hesla."

@@ -1,0 +1,7 @@
+login:
+	label: Uživatel nebo e-mail
+	rules:
+		required: Uživatel nebo e-mail je povinný parametr.
+
+submit:
+	label: Odeslat odkaz pro obnovu hesla

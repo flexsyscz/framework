@@ -1,0 +1,7 @@
+login:
+	label: Username or e-mail
+	rules:
+		required: Username or e-mail is required.
+
+submit:
+	label: Send password reset link

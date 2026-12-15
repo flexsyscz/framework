@@ -1,4 +1,9 @@
 title:
 	in: Login
+	forgottenPassword: Forgotten password
 signIn: Sign in to your account
-versionUnknown: version not available
+forgottenPassword: "Forgot your password?"
+forgottenPasswordInfo: "Enter your username or email, and we will send you a link to set a new password."
+backToSignIn: Back to sign in
+flashes:
+	resetLinkSent: "If the account exists, a password reset link has been sent to its e-mail."

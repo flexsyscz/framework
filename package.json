@@ -1,6 +1,6 @@
 {
 	"name": "flexsyscz-framework",
-	"version": "2.2",
+	"version": "2.3",
 	"default": "www/assets/dist/js/main.js",
 	"targets": {
 		"default": {

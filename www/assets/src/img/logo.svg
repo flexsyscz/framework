@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+	<title>Flexsys Framework</title>
+	<defs>
+		<radialGradient id="flexsys-logo-bg" cx=".5" cy=".4" r=".75">
+			<stop offset="0" stop-color="#7436ff"/>
+			<stop offset=".8" stop-color="#5b21d9"/>
+			<stop offset="1" stop-color="#4c1bb8"/>
+		</radialGradient>
+	</defs>
+
+	<rect width="64" height="64" rx="12" fill="url(#flexsys-logo-bg)"/>
+	<rect x=".75" y=".75" width="62.5" height="62.5" rx="11.25" fill="none" stroke="#a78bfa" stroke-opacity=".6" stroke-width="1.5"/>
+
+	<!-- blocks laid out like the Bootstrap "columns-gap" icon -->
+	<g stroke-width="3" stroke-linejoin="round">
+		<rect x="13.5" y="13.5" width="14.5" height="9.5" rx="3" fill="#fff" fill-opacity=".3" stroke="#fff"/>
+		<rect x="13.5" y="31" width="14.5" height="19.5" rx="3" fill="#fff" fill-opacity=".14" stroke="#fff"/>
+		<rect x="36" y="13.5" width="14.5" height="19.5" rx="3" fill="#fff" fill-opacity=".14" stroke="#fff"/>
+		<rect x="36" y="41" width="14.5" height="9.5" rx="3" fill="#fde68a" stroke="#fcd34d"/>
+	</g>
+</svg>

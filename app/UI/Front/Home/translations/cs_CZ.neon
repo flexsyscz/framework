@@ -1,3 +1,150 @@
-hello: Vítejte ve webové aplikaci!
+title: Úvod
 username: Přihlášený uživatel
 signOut: Odhlásit
+signIn: Přihlásit se
+signInInfo: "Nejste přihlášeni. Administrace a dashboard jsou dostupné po přihlášení."
+contents: Obsah
+
+hero:
+	title: Flexsys Framework
+	lead: "Kostra webové aplikace nad Nette s předpřipravenou strukturou, modelem nad Nextras ORM, přihlašováním, lokalizací, formuláři a datagridy z knihoven flexsyscz. Výchozí bod pro nové aplikace."
+	start: Rychlý start
+	claude: Práce s Claude Code
+	terminal: Vývojové prostředí v Dockeru
+	cmd:
+		start: spuštění
+		check: statická analýza
+
+sections:
+	quickStart: Rychlý start
+	structure: Struktura projektu
+	libraries: Knihovny flexsyscz
+	conventions: Konvence
+	deploy: Nasazení přes FTP
+	claude: Jak využít CLAUDE.md
+
+quickStart:
+	intro: "PHP a Composer běží v kontejneru php, Node a npm na hostiteli. Porty a verze služeb jsou v souboru .env."
+	env: Připravte konfiguraci prostředí
+	local: Vytvořte config/local.neon s připojením k databázi
+	localInfo: "Z kontejneru je hostitelem databáze služba db, ne localhost."
+	run: Spusťte kontejnery a nainstalujte závislosti
+	db: Naimportujte databázi
+	dbWarning: "Skript maže a znovu vytváří tabulky. Na existujících datech ho nespouštějte."
+	debug: Zapněte lokálně debug režim
+	debugInfo: "Soubor config/.debug obsahuje buď přesně true bez koncového řádku, nebo seznam IP adres. V Dockeru použijte true. Přepínač je ignorovaný gitem a nikdy nepatří na produkci."
+	services: Služby
+	service: Služba
+	fromHost: Z hostitele
+	fromContainer: Z kontejneru
+	ports: "Uvedené porty jsou výchozí z .env.example, lokálně se mohou lišit."
+
+structure:
+	intro: "Aplikace je rozdělená na jádro, doménový model, zabezpečení a uživatelské rozhraní. Konfigurace se načítá v pořadí local, common, model, services."
+	bootstrap: "Start aplikace: nastavení prostředí, debug režimu a načtení konfigurace."
+	core: "Router, verze aplikace (soubor version) a výpis databázového schématu pro porovnání prostředí."
+	model: "Doménový model nad Nextras ORM. Každá entita má vlastní složku s entitou, hodnotami, fasádou, mapperem a repozitářem."
+	security: "Přihlašování a autentizace. Identita se drží přes token v tabulce user_auth_tokens."
+	ui: "Moduly Front, Admin a Error. Presenter, šablona a překlady jsou u sebe ve složce."
+	accessory: "Sdílené části UI: BasePresenter, továrny formulářů, datagridy a rozšíření Latte."
+	config: "Konfigurace NEON: common, model, services, lokální local.neon a nastavení deploye deploy.ini."
+	www: "Document root. Zdroje assetů ve www/assets/src, build ve www/assets/dist, serverová část deploye."
+	bin: "Inicializační SQL a skripty pro nasazení, porovnání databází a zápis verze."
+	routes: Routování
+
+libraries:
+	intro: "Framework integruje samostatné balíčky flexsyscz. Každý řeší jednu oblast a dá se použít i mimo framework."
+	application: "Základní presenter, šablona a komponenta, Injectable a JsScope."
+	model: "Základ entit a fasád nad Nextras ORM."
+	security: "Přihlášený uživatel, oprávnění a role."
+	localization: "Překlady podle jmenných prostorů a panel v Tracy."
+	forms: "Továrny formulářů a renderer pro Bootstrap 5."
+	datagrids: "Datagrid s filtrováním a řazením, včetně npm balíčku."
+	flash-messages: "Flash zprávy napříč požadavky."
+	file-system: "Adresáře, assety a nahrávání souborů."
+	date-time: "Práce s datem a časem."
+	vendor: "Knihovny se ve vendor/flexsyscz neupravují. Změny patří do jejich vlastních repozitářů a do frameworku se dostanou novou verzí."
+
+conventions:
+	intro: "Shrnutí pravidel, podle kterých je kód psaný. Podrobnosti jsou v CLAUDE.md projektu."
+	code:
+		title: Kód
+		text: "Každý soubor začíná declare(strict_types=1), odsazuje se tabulátory a třídy jsou standardně final. PHPStan běží na úrovni 6."
+	di:
+		title: Dependency injection
+		text: "Třídy s příponou Mapper, Repository, Facade, Factory a Service se v DI kontejneru registrují automaticky (sekce search v config/services.neon). Rozhraní Injectable zapíná inject."
+	model:
+		title: Model
+		text: "Entita má třídy Entity, EntityValues (readonly), EntitiesFacade, EntitiesMapper a EntitiesRepository. K datům se přistupuje přes fasádu. ID jsou UUID, uživatelé se mažou měkce přes deletedAt."
+	presenters:
+		title: Presentery
+		text: "Presentery dědí z BasePresenter a mají typovanou šablonu odvozenou z BaseTemplate. Vlastní konstruktor musí volat parent::__construct(), jinak se nenačtou výchozí překlady."
+	permissions:
+		title: Oprávnění
+		text: "Traity z flexsyscz/security (např. AuthenticationRequired) dodávají metodu checkPermissions(), kterou volá BasePresenter."
+	forms:
+		title: Formuláře
+		text: "Každý formulář má továrnu *FormFactory nad App/UI/Accessory/Forms/FormFactory a třídu *FormValues s typovanými hodnotami."
+	translations:
+		title: Překlady
+		text: "Složka translations vedle třídy obsahuje cs_CZ.neon a en_US.neon, třída používá TranslatedComponent. Udržujte oba jazyky, výchozí je čeština. Klíč s prefixem !app. míří do výchozího jmenného prostoru."
+	javascript:
+		title: JavaScript
+		text: "Trait JsScope předá název presenteru do atributu data-scope. Modul stránky se registruje ve www/assets/src/js/ui/front/_loader.js nebo admin/_loader.js."
+
+deploy:
+	intro: "Nasazení přes FTP probíhá následujícím způsobem. Lokální spouštěč volá serverový runner, který obstará údržbový režim, výměnu vendor/ a mazání cache."
+	steps:
+		pack: sestavení vendor.zip
+		before: údržba zapnuta
+		upload: nahrání přes FTP
+		vendor: výměna vendor/
+		after: "cache, konec údržby"
+	runner: "Serverová část bez Nette. Je vypnutá (404), dokud na serveru neexistuje config/.deploy s tokenem."
+	dbChecker: "Porovná strukturu databáze cíle s lokální nebo jiným cílem. Při rozdílech vrací kód 1."
+	git: "Nasazení přes git deploy se na produkční server řeší individuálně."
+	gitVersion: "Zapíše soubor version s git describe a datem commitu. Verze se zobrazuje v patičce."
+
+claude:
+	intro: "CLAUDE.md je soubor s instrukcemi, který Claude Code automaticky načte na začátku každé relace. Popisuje prostředí, příkazy a konvence projektu, takže je nemusíte opakovat v každém zadání."
+	belongs:
+		title: Co do CLAUDE.md patří
+		1: "Příkazy pro spuštění, build, testy a statickou analýzu, včetně toho, kde běží (kontejner, hostitel)."
+		2: "Konvence, které nejsou zřejmé z kódu: pojmenování, umístění souborů, povinné kroky."
+		3: "Úskalí a pasti: destruktivní skripty, lokální přepínače, co se nesmí upravovat."
+		4: "Postupy, které se opakují: vydání verze, nasazení, přidání entity."
+	notBelongs:
+		title: Co tam nepatří
+		1: "Hesla, tokeny a jiná citlivá data."
+		2: "Popis toho, co je zřejmé přímo z kódu nebo z historie gitu."
+		3: "Dlouhá dokumentace. Soubor má být stručný, načítá se do každé relace."
+		4: "Dočasné poznámky k jednomu úkolu."
+	levels:
+		title: Úrovně instrukcí
+		user: "Osobní instrukce platné pro všechny projekty (jazyk komunikace, preference)."
+		shared: "Společná pravidla pro všechny balíčky flexsyscz: prostředí knihoven, CI, vydávání verzí. Lokální, neverzuje se."
+		project: "Instrukce tohoto projektu, verzované v gitu. Mají přednost před obecnějšími."
+		memory: "Automatická paměť: poznatky, které si Claude uloží během práce (např. zpětná vazba k postupu)."
+	workflow:
+		title: Postup
+		start:
+			title: Začátek
+			1: "Spusťte claude v kořeni projektu, CLAUDE.md se načte sám."
+			2: "Pro nový projekt vytvořte základ příkazem /init, Claude projde kód a navrhne obsah."
+			3: "Příkazem /memory otevřete soubory s instrukcemi a upravíte je ručně."
+			comment: "v relaci Claude Code"
+		maintain:
+			title: Údržba
+			1: "Po změně prostředí, příkazů nebo konvencí požádejte Claude o aktualizaci CLAUDE.md ve stejném kroku."
+			2: "Když Claude udělá chybu z neznalosti projektu, doplňte pravidlo do CLAUDE.md, ne jen do zadání."
+			3: "Pravidla specifická pro balíček patří do jeho CLAUDE.md, společná do nadřazeného souboru."
+			4: "Pravidelně mažte zastaralé informace, ať instrukce odpovídají skutečnosti."
+		prompts:
+			title: Příklady zadání
+			intro: "Díky CLAUDE.md stačí krátké zadání, Claude dodrží strukturu i konvence projektu:"
+			1: "Přidej entitu Article s názvem, obsahem a datem publikace podle konvencí modelu."
+			2: "Vytvoř v modulu Admin presenter se seznamem článků v datagridu a formulářem pro úpravu."
+			3: "Doplň chybějící anglické překlady k českým v app/UI."
+			4: "Spusť PHPStan v kontejneru a oprav nalezené chyby."
+			5: "Porovnej strukturu databáze na produkci s lokální a vysvětli rozdíly."
+	tip: "Tip: commit a push dělá Claude jen na výslovný pokyn a každý další krok s vámi odsouhlasí. Obojí je zapsané v CLAUDE.md, takže to platí v každé relaci."

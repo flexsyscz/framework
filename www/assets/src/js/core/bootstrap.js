@@ -1,1 +1,1 @@
-import {Dropdown} from "bootstrap"
+import {Collapse, Dropdown, ScrollSpy, Tab} from "bootstrap"

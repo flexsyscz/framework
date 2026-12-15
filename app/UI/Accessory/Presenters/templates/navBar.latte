@@ -2,7 +2,9 @@
 
 <nav class="navbar navbar-expand-lg">
 	<div class="container">
-		<a n:href=":Front:Home:" class="navbar-brand">{_'!app.title'}</a>
+		<a n:href=":Front:Home:" class="navbar-brand py-0" title="Flexsys Framework">
+			<img src="{asset('images/logo.svg')}" alt="Flexsys Framework" width="36" height="36">
+		</a>
 		<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
 			<span class="navbar-toggler-icon"></span>
 		</button>
@@ -13,6 +15,22 @@
 				</li>
 				<li class="nav-item">
 					<a n:href=":Admin:Dashboard:" n:class="nav-link, $presenter->isLinkCurrent() ? active">Dashboard</a>
+				</li>
+			</ul>
+			<ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+				<li class="nav-item">
+					<div class="btn-group btn-group-sm" role="group" aria-label="Language">
+						<a n:foreach="App\Model\Languages\Languages::cases() as $lang"
+							n:href="this, locale: $lang->getShortCode(), country: null"
+							n:class="btn, $lang === $language ? btn-primary : btn-outline-secondary"
+							lang="{$lang->getShortCode()}" hreflang="{$lang->getShortCode()}" title="{$lang->getDescription()}"
+							aria-current="{$lang === $language ? 'true' : 'false'}">{=strtoupper($lang->getShortCode())}</a>
+					</div>
+				</li>
+				<li class="nav-item">
+					<a href="https://github.com/flexsyscz/framework" class="nav-link d-flex align-items-center gap-2" target="_blank" rel="noopener" title="GitHub">
+						<i class="bi bi-github fs-5"></i><span class="d-lg-none">GitHub</span>
+					</a>
 				</li>
 			</ul>
 		</div>

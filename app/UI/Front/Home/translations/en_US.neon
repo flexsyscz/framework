@@ -1,3 +1,150 @@
-hello: Welcome to the web application!
+title: Introduction
 username: Signed in user
 signOut: Sign out
+signIn: Sign in
+signInInfo: "You are not signed in. Administration and the dashboard are available after signing in."
+contents: Contents
+
+hero:
+	title: Flexsys Framework
+	lead: "A Nette web application skeleton with a ready-made structure, a Nextras ORM model, authentication, localization, forms and datagrids from the flexsyscz libraries. The starting point for new applications."
+	start: Quick start
+	claude: Working with Claude Code
+	terminal: Docker development environment
+	cmd:
+		start: start
+		check: static analysis
+
+sections:
+	quickStart: Quick start
+	structure: Project structure
+	libraries: flexsyscz libraries
+	conventions: Conventions
+	deploy: Deployment via FTP
+	claude: How to use CLAUDE.md
+
+quickStart:
+	intro: "PHP and Composer run in the php container, Node and npm on the host. Service ports and versions are in the .env file."
+	env: Prepare the environment configuration
+	local: Create config/local.neon with the database connection
+	localInfo: "From the container, the database host is the db service, not localhost."
+	run: Start the containers and install dependencies
+	db: Import the database
+	dbWarning: "The script drops and recreates the tables. Do not run it against existing data."
+	debug: Enable debug mode locally
+	debugInfo: "The config/.debug file contains either exactly true without a trailing newline, or a list of IP addresses. Use true in Docker. The switch is ignored by git and never belongs in production."
+	services: Services
+	service: Service
+	fromHost: From host
+	fromContainer: From container
+	ports: "The ports listed are the defaults from .env.example and may differ locally."
+
+structure:
+	intro: "The application is split into the core, the domain model, security and the user interface. Configuration is loaded in the order local, common, model, services."
+	bootstrap: "Application start: environment setup, debug mode and configuration loading."
+	core: "Router, application version (the version file) and a database schema dump for comparing environments."
+	model: "Domain model on top of Nextras ORM. Each entity has its own folder with the entity, values, facade, mapper and repository."
+	security: "Sign-in and authentication. The identity is kept via a token in the user_auth_tokens table."
+	ui: "Front, Admin and Error modules. Presenter, template and translations live together in one folder."
+	accessory: "Shared UI parts: BasePresenter, form factories, datagrids and Latte extensions."
+	config: "NEON configuration: common, model, services, the local local.neon and deployment settings in deploy.ini."
+	www: "Document root. Asset sources in www/assets/src, build in www/assets/dist, the server side of deployment."
+	bin: "Initialization SQL and scripts for deployment, database comparison and writing the version."
+	routes: Routing
+
+libraries:
+	intro: "The framework integrates standalone flexsyscz packages. Each covers one area and can be used outside the framework too."
+	application: "Base presenter, template and component, Injectable and JsScope."
+	model: "Base entities and facades on top of Nextras ORM."
+	security: "Signed-in user, permissions and roles."
+	localization: "Namespaced translations and a Tracy panel."
+	forms: "Form factories and a Bootstrap 5 renderer."
+	datagrids: "Datagrid with filtering and sorting, including an npm package."
+	flash-messages: "Flash messages across requests."
+	file-system: "Directories, assets and file uploads."
+	date-time: "Date and time handling."
+	vendor: "Libraries in vendor/flexsyscz are never edited. Changes belong in their own repositories and reach the framework with a new version."
+
+conventions:
+	intro: "A summary of the rules the code follows. Details are in the project's CLAUDE.md."
+	code:
+		title: Code
+		text: "Every file starts with declare(strict_types=1), indentation uses tabs and classes are final by default. PHPStan runs at level 6."
+	di:
+		title: Dependency injection
+		text: "Classes with the Mapper, Repository, Facade, Factory and Service suffixes are registered in the DI container automatically (the search section in config/services.neon). The Injectable interface enables inject."
+	model:
+		title: Model
+		text: "An entity has Entity, EntityValues (readonly), EntitiesFacade, EntitiesMapper and EntitiesRepository classes. Data is accessed through the facade. IDs are UUIDs, users are soft-deleted via deletedAt."
+	presenters:
+		title: Presenters
+		text: "Presenters extend BasePresenter and have a typed template derived from BaseTemplate. A custom constructor must call parent::__construct(), otherwise the default translations are not loaded."
+	permissions:
+		title: Permissions
+		text: "Traits from flexsyscz/security (e.g. AuthenticationRequired) provide the checkPermissions() method called by BasePresenter."
+	forms:
+		title: Forms
+		text: "Each form has a *FormFactory on top of App/UI/Accessory/Forms/FormFactory and a *FormValues class with typed values."
+	translations:
+		title: Translations
+		text: "The translations folder next to the class contains cs_CZ.neon and en_US.neon, the class uses TranslatedComponent. Keep both languages, Czech is the default. A key prefixed with !app. points to the default namespace."
+	javascript:
+		title: JavaScript
+		text: "The JsScope trait passes the presenter name to the data-scope attribute. A page module is registered in www/assets/src/js/ui/front/_loader.js or admin/_loader.js."
+
+deploy:
+	intro: "Deployment via FTP works as follows. A local trigger calls the server-side runner, which handles maintenance mode, swapping vendor/ and clearing the cache."
+	steps:
+		pack: build vendor.zip
+		before: maintenance on
+		upload: FTP upload
+		vendor: swap vendor/
+		after: "cache, maintenance off"
+	runner: "Server side without Nette. Disabled (404) until config/.deploy with a token exists on the server."
+	dbChecker: "Compares the target database structure with the local one or another target. Returns exit code 1 on differences."
+	git: "Deployment via git deploy to a production server is handled individually."
+	gitVersion: "Writes the version file with git describe and the commit date. The version is shown in the footer."
+
+claude:
+	intro: "CLAUDE.md is an instruction file that Claude Code loads automatically at the start of every session. It describes the project's environment, commands and conventions, so you do not have to repeat them in every request."
+	belongs:
+		title: What belongs in CLAUDE.md
+		1: "Commands for running, building, testing and static analysis, including where they run (container, host)."
+		2: "Conventions not obvious from the code: naming, file locations, required steps."
+		3: "Pitfalls: destructive scripts, local switches, what must not be edited."
+		4: "Recurring procedures: releasing a version, deploying, adding an entity."
+	notBelongs:
+		title: What does not
+		1: "Passwords, tokens and other sensitive data."
+		2: "Descriptions of what is obvious from the code or git history."
+		3: "Long documentation. The file should be concise, it is loaded into every session."
+		4: "Temporary notes for a single task."
+	levels:
+		title: Instruction levels
+		user: "Personal instructions for all projects (communication language, preferences)."
+		shared: "Shared rules for all flexsyscz packages: library environment, CI, releases. Local, not versioned."
+		project: "Instructions for this project, versioned in git. They take precedence over more general ones."
+		memory: "Auto memory: findings Claude saves while working (e.g. feedback on how to work)."
+	workflow:
+		title: Workflow
+		start:
+			title: Getting started
+			1: "Run claude in the project root, CLAUDE.md is loaded automatically."
+			2: "For a new project, create a base with /init, Claude goes through the code and proposes the content."
+			3: "Use /memory to open the instruction files and edit them by hand."
+			comment: "inside a Claude Code session"
+		maintain:
+			title: Maintenance
+			1: "When the environment, commands or conventions change, ask Claude to update CLAUDE.md in the same step."
+			2: "When Claude makes a mistake from not knowing the project, add the rule to CLAUDE.md, not just to the request."
+			3: "Package-specific rules belong in its CLAUDE.md, shared ones in the parent file."
+			4: "Regularly remove outdated information so the instructions match reality."
+		prompts:
+			title: Example requests
+			intro: "Thanks to CLAUDE.md a short request is enough, Claude follows the project's structure and conventions:"
+			1: "Add an Article entity with a title, content and publication date following the model conventions."
+			2: "Create a presenter in the Admin module with a datagrid of articles and an edit form."
+			3: "Add the missing English translations for the Czech ones in app/UI."
+			4: "Run PHPStan in the container and fix the reported errors."
+			5: "Compare the production database structure with the local one and explain the differences."
+	tip: "Tip: Claude commits and pushes only when explicitly asked and confirms every next step with you. Both are written in CLAUDE.md, so they apply in every session."

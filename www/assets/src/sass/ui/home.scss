@@ -1,0 +1,117 @@
+.home-hero {
+	margin-top: -2rem;
+	background:
+		radial-gradient(circle at 85% 20%, rgba($primary, .12), transparent 45%),
+		linear-gradient(180deg, $gray-100, $white);
+	border-bottom: 1px solid $border-color;
+}
+
+.home-nav {
+	top: 1.5rem;
+
+	.list-group-item {
+		padding: .4rem .75rem;
+		font-size: $font-size-sm;
+		color: $body-secondary-color;
+
+		&.active {
+			background-color: rgba($primary, .1);
+			color: $primary;
+			font-weight: 600;
+		}
+	}
+}
+
+.home-section {
+	scroll-margin-top: 1.5rem;
+	padding-bottom: 3rem;
+	margin-bottom: 3rem;
+	border-bottom: 1px solid $border-color;
+
+	&:last-child {
+		border-bottom: 0;
+		min-height: 85vh;
+	}
+}
+
+.home-code {
+	position: relative;
+	padding: .75rem 1rem;
+	font-size: $font-size-sm;
+	background-color: $gray-900;
+	color: $gray-100;
+	border-radius: $border-radius;
+	tab-size: 4;
+
+	.home-copy {
+		position: absolute;
+		top: .4rem;
+		right: .4rem;
+		opacity: 0;
+		transition: opacity .15s;
+	}
+
+	&:hover .home-copy {
+		opacity: 1;
+	}
+}
+
+.home-steps {
+	counter-reset: step;
+
+	> li {
+		position: relative;
+		padding-left: 2.75rem;
+		padding-bottom: .5rem;
+		counter-increment: step;
+
+		&::before {
+			content: counter(step);
+			position: absolute;
+			left: 0;
+			top: -.15rem;
+			width: 1.9rem;
+			height: 1.9rem;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			border-radius: 50%;
+			background-color: $primary;
+			color: $white;
+			font-size: $font-size-sm;
+			font-weight: 600;
+		}
+	}
+}
+
+.home-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2rem;
+	height: 2rem;
+	border-radius: $border-radius;
+	background-color: rgba($primary, .1);
+	color: $primary;
+}
+
+.home-card-link {
+	transition: transform .15s, box-shadow .15s;
+
+	&:hover {
+		transform: translateY(-2px);
+		box-shadow: $box-shadow;
+		border-color: rgba($primary, .4);
+	}
+}
+
+.home-flow-step {
+	border-top: 3px solid $primary !important;
+}
+
+.home-prompt {
+	padding: .6rem .9rem;
+	background-color: $gray-100;
+	border-left: 3px solid $primary;
+	border-radius: $border-radius-sm;
+}

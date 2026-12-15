@@ -1,14 +1,352 @@
 {templateType App\UI\Front\Home\HomeTemplate}
 
+{block title}{_'title'}{/block}
+
 {block content}
-	<div class="container">
-		<div class="row">
-			<div class="col">
-				<h1>{_'hello'}</h1>
-				<div n:if="$user->isLoggedIn()">
-					<p>{_'username'}: {$identity?->getEntity()->username}</p>
-					<a n:href=":Front:Sign:out">{_'signOut'}</a>
+	{var $sections = [
+		'quickStart' => 'rocket-takeoff',
+		'structure' => 'diagram-3',
+		'libraries' => 'boxes',
+		'conventions' => 'journal-code',
+		'deploy' => 'cloud-upload',
+		'claude' => 'stars',
+	]}
+
+	<section class="home-hero mb-5">
+		<div class="container py-5">
+			<div class="row align-items-center g-4">
+				<div class="col-12 col-lg-7">
+					<span class="badge rounded-pill text-bg-primary mb-3">Voyager</span>
+					<h1 class="display-5 fw-bold mb-3">{_'hero.title'}</h1>
+					<p class="lead text-body-secondary mb-4">{_'hero.lead'}</p>
+					<div class="d-flex flex-wrap gap-2 mb-4">
+						<span n:foreach="['PHP 8.4+', 'Nette 3', 'Latte 3.1', 'Nextras ORM', 'MariaDB 11.4', 'Bootstrap 5', 'Naja', 'Parcel'] as $tech"
+							class="badge text-bg-light border fw-normal">{$tech}</span>
+					</div>
+					<div class="d-flex flex-wrap gap-2">
+						<a href="#quickStart" class="btn btn-primary btn-lg"><i class="bi bi-rocket-takeoff me-2"></i>{_'hero.start'}</a>
+						<a href="#claude" class="btn btn-outline-secondary btn-lg"><i class="bi bi-stars me-2"></i>{_'hero.claude'}</a>
+					</div>
 				</div>
+				<div class="col-12 col-lg-5">
+					<div class="card border-0 shadow">
+						<div class="card-header bg-dark text-white-50 small d-flex align-items-center gap-2">
+							<i class="bi bi-terminal"></i> {_'hero.terminal'}
+						</div>
+						<div class="card-body bg-dark rounded-bottom">
+<pre class="text-light small mb-0"><code><span class="text-secondary"># {_'hero.cmd.start'}</span>
+docker compose up -d
+docker compose exec php composer install
+npm install &amp;&amp; npm run build
+<span class="text-secondary"># {_'hero.cmd.check'}</span>
+docker compose exec php sh phpstan.sh</code></pre>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<div class="container">
+		<div n:if="$user->isLoggedIn()" class="alert alert-success d-flex align-items-center gap-3 mb-5">
+			<i class="bi bi-person-check fs-4"></i>
+			<div class="flex-grow-1">
+				{_'username'}: <strong>{$identity?->getEntity()->username}</strong>
+			</div>
+			<a n:href=":Admin:Dashboard:" class="btn btn-sm btn-success">Dashboard</a>
+			<a n:href=":Front:Sign:out" class="btn btn-sm btn-outline-success">{_'signOut'}</a>
+		</div>
+		<div n:if="!$user->isLoggedIn()" class="alert alert-light border d-flex align-items-center gap-3 mb-5">
+			<i class="bi bi-person-lock fs-4 text-secondary"></i>
+			<div class="flex-grow-1">{_'signInInfo'}</div>
+			<a n:href=":Front:Sign:in" class="btn btn-sm btn-primary">{_'signIn'}</a>
+		</div>
+
+		<div class="row g-5">
+			<aside class="col-lg-3 d-none d-lg-block">
+				<nav id="homeNav" class="sticky-top home-nav">
+					<div class="text-uppercase small fw-semibold text-body-secondary mb-2">{_'contents'}</div>
+					<div class="list-group list-group-flush">
+						<a n:foreach="$sections as $key => $icon" href="#{$key}" class="list-group-item list-group-item-action border-0 rounded">
+							<i class="bi bi-{$icon} me-2"></i>{_"sections.$key"}
+						</a>
+					</div>
+				</nav>
+			</aside>
+
+			<div class="col-12 col-lg-9" data-bs-spy="scroll" data-bs-target="#homeNav" data-bs-root-margin="0px 0px -60%">
+
+				{* ---------- Quick start ---------- *}
+				<section id="quickStart" class="home-section">
+					<h2 class="h3 mb-1"><i class="bi bi-rocket-takeoff text-primary me-2"></i>{_'sections.quickStart'}</h2>
+					<p class="text-body-secondary mb-4">{_'quickStart.intro'}</p>
+
+					<ol class="list-unstyled home-steps">
+						<li>
+							<h3 class="h6">{_'quickStart.env'}</h3>
+							<pre class="home-code"><code>cp .env.example .env</code></pre>
+						</li>
+						<li>
+							<h3 class="h6">{_'quickStart.local'}</h3>
+							<p class="small text-body-secondary">{_'quickStart.localInfo'}</p>
+<pre class="home-code"><code>parameters:
+	database:
+		host: db
+		name: app
+		user: app
+		password: app</code></pre>
+						</li>
+						<li>
+							<h3 class="h6">{_'quickStart.run'}</h3>
+<pre class="home-code"><code>docker compose up -d
+docker compose exec php composer install
+npm install &amp;&amp; npm run build</code></pre>
+						</li>
+						<li>
+							<h3 class="h6">{_'quickStart.db'}</h3>
+							<div class="alert alert-warning small py-2"><i class="bi bi-exclamation-triangle me-2"></i>{_'quickStart.dbWarning'}</div>
+							<pre class="home-code"><code>docker compose exec -T db mariadb -uapp -papp app &lt; bin/initialize.sql</code></pre>
+						</li>
+						<li>
+							<h3 class="h6">{_'quickStart.debug'}</h3>
+							<p class="small text-body-secondary">{_'quickStart.debugInfo'}</p>
+							<pre class="home-code"><code>printf true &gt; config/.debug</code></pre>
+						</li>
+					</ol>
+
+					<h3 class="h5 mt-4 mb-3">{_'quickStart.services'}</h3>
+					<div class="table-responsive">
+						<table class="table table-sm align-middle">
+							<thead class="table-light">
+								<tr>
+									<th>{_'quickStart.service'}</th>
+									<th>{_'quickStart.fromHost'}</th>
+									<th>{_'quickStart.fromContainer'}</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr><td><i class="bi bi-globe me-2"></i>Web (Apache)</td><td><a href="http://localhost:8094">localhost:8094</a></td><td>–</td></tr>
+								<tr><td><i class="bi bi-database me-2"></i>Adminer</td><td><a href="http://localhost:8094/adminer/">localhost:8094/adminer/</a></td><td>–</td></tr>
+								<tr><td><i class="bi bi-envelope me-2"></i>Mailpit</td><td><a href="http://localhost:8039">localhost:8039</a></td><td><code>mailpit:1025</code></td></tr>
+								<tr><td><i class="bi bi-hdd-stack me-2"></i>MariaDB</td><td><code>localhost:33075</code></td><td><code>db:3306</code></td></tr>
+							</tbody>
+						</table>
+					</div>
+					<p class="small text-body-secondary"><i class="bi bi-info-circle me-1"></i>{_'quickStart.ports'}</p>
+				</section>
+
+				{* ---------- Structure ---------- *}
+				<section id="structure" class="home-section">
+					<h2 class="h3 mb-1"><i class="bi bi-diagram-3 text-primary me-2"></i>{_'sections.structure'}</h2>
+					<p class="text-body-secondary mb-4">{_'structure.intro'}</p>
+
+					<div class="row row-cols-1 row-cols-md-2 g-3">
+						<div n:foreach="[
+								'bootstrap' => ['app/Bootstrap.php', 'power'],
+								'core' => ['app/Core/', 'cpu'],
+								'model' => ['app/Model/', 'database'],
+								'security' => ['app/Security/', 'shield-lock'],
+								'ui' => ['app/UI/', 'window-stack'],
+								'accessory' => ['app/UI/Accessory/', 'puzzle'],
+								'config' => ['config/', 'sliders'],
+								'www' => ['www/', 'globe2'],
+								'bin' => ['bin/', 'terminal'],
+							] as $key => $item" class="col">
+							<div class="card h-100 border-0 shadow-sm">
+								<div class="card-body">
+									<div class="d-flex align-items-center gap-2 mb-2">
+										<span class="home-icon"><i class="bi bi-{$item[1]}"></i></span>
+										<code class="fw-semibold">{$item[0]}</code>
+									</div>
+									<p class="card-text small text-body-secondary mb-0">{_"structure.$key"}</p>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<h3 class="h5 mt-4 mb-3">{_'structure.routes'}</h3>
+					<ul class="list-group">
+						<li class="list-group-item d-flex justify-content-between align-items-center">
+							<code>/&lt;locale&gt;/…</code><span class="badge text-bg-primary">Front</span>
+						</li>
+						<li class="list-group-item d-flex justify-content-between align-items-center">
+							<code>/admin/&lt;locale&gt;/…</code><span class="badge text-bg-dark">Admin</span>
+						</li>
+					</ul>
+				</section>
+
+				{* ---------- Libraries ---------- *}
+				<section id="libraries" class="home-section">
+					<h2 class="h3 mb-1"><i class="bi bi-boxes text-primary me-2"></i>{_'sections.libraries'}</h2>
+					<p class="text-body-secondary mb-4">{_'libraries.intro'}</p>
+
+					<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
+						<div n:foreach="[
+								'application' => 'app',
+								'model' => 'database-gear',
+								'security' => 'shield-check',
+								'localization' => 'translate',
+								'forms' => 'ui-checks',
+								'datagrids' => 'table',
+								'flash-messages' => 'chat-square-text',
+								'file-system' => 'folder2-open',
+								'date-time' => 'calendar-event',
+							] as $name => $icon" class="col">
+							<a href="https://github.com/flexsyscz/{$name}" class="card h-100 text-decoration-none home-card-link" target="_blank" rel="noopener">
+								<div class="card-body">
+									<div class="d-flex align-items-center gap-2 mb-2">
+										<i class="bi bi-{$icon} text-primary fs-5"></i>
+										<span class="fw-semibold text-body">{$name}</span>
+									</div>
+									<p class="card-text small text-body-secondary mb-0">{_"libraries.$name"}</p>
+								</div>
+							</a>
+						</div>
+					</div>
+					<p class="small text-body-secondary mt-3"><i class="bi bi-lock me-1"></i>{_'libraries.vendor'}</p>
+				</section>
+
+				{* ---------- Conventions ---------- *}
+				<section id="conventions" class="home-section">
+					<h2 class="h3 mb-1"><i class="bi bi-journal-code text-primary me-2"></i>{_'sections.conventions'}</h2>
+					<p class="text-body-secondary mb-4">{_'conventions.intro'}</p>
+
+					<div class="accordion" id="conventionsAccordion">
+						<div n:foreach="[
+								'code' => 'code-slash',
+								'di' => 'plug',
+								'model' => 'database',
+								'presenters' => 'window',
+								'permissions' => 'key',
+								'forms' => 'ui-checks-grid',
+								'translations' => 'translate',
+								'javascript' => 'filetype-js',
+							] as $key => $icon" class="accordion-item">
+							<h3 class="accordion-header">
+								<button n:class="accordion-button, !$iterator->first ? collapsed" type="button" data-bs-toggle="collapse"
+									data-bs-target="#convention-{$key}" aria-expanded="{$iterator->first ? 'true' : 'false'}" aria-controls="convention-{$key}">
+									<i class="bi bi-{$icon} me-2"></i>{_"conventions.$key.title"}
+								</button>
+							</h3>
+							<div id="convention-{$key}" n:class="accordion-collapse, collapse, $iterator->first ? show" data-bs-parent="#conventionsAccordion">
+								<div class="accordion-body small">{_"conventions.$key.text"}</div>
+							</div>
+						</div>
+					</div>
+				</section>
+
+				{* ---------- Deploy ---------- *}
+				<section id="deploy" class="home-section">
+					<h2 class="h3 mb-1"><i class="bi bi-cloud-upload text-primary me-2"></i>{_'sections.deploy'}</h2>
+					<p class="text-body-secondary mb-4">{_'deploy.intro'}</p>
+
+					<div class="row row-cols-2 row-cols-sm-3 row-cols-xl-5 g-2 mb-4">
+						<div n:foreach="['pack', 'before', 'upload', 'vendor', 'after'] as $step" class="col">
+							<div class="card h-100 border-0 shadow-sm home-flow-step">
+								<div class="card-body py-2 px-2 text-center">
+									<span class="badge rounded-pill text-bg-primary mb-1">{$iterator->counter}</span>
+									<code class="fw-semibold d-block">{$step}</code>
+									<div class="small text-body-secondary">{_"deploy.steps.$step"}</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+<pre class="home-code"><code>bin/deploy/trigger.sh -h
+bin/deploy/trigger.sh production pack
+bin/deploy/trigger.sh production before
+<span class="text-secondary"># FTP upload</span>
+bin/deploy/trigger.sh production vendor
+bin/deploy/trigger.sh production after</code></pre>
+
+					<div class="row g-3 mt-1">
+						<div n:foreach="['runner' => 'www/deploy/runner.php', 'dbChecker' => 'bin/deploy/db-checker.sh', 'gitVersion' => 'bin/deploy/git-version.sh'] as $key => $path" class="col-12 col-md-4">
+							<div class="card h-100 border-0 shadow-sm">
+								<div class="card-body">
+									<code class="small fw-semibold d-block mb-2">{$path}</code>
+									<p class="card-text small text-body-secondary mb-0">{_"deploy.$key"}</p>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="alert alert-info small mt-4 mb-0"><i class="bi bi-git me-2"></i>{_'deploy.git'}</div>
+				</section>
+
+				{* ---------- CLAUDE.md ---------- *}
+				<section id="claude" class="home-section">
+					<h2 class="h3 mb-1"><i class="bi bi-stars text-primary me-2"></i>{_'sections.claude'}</h2>
+					<p class="text-body-secondary mb-4">{_'claude.intro'}</p>
+
+					<div class="row g-3 mb-4">
+						<div class="col-12 col-md-6">
+							<div class="card h-100 border-success-subtle">
+								<div class="card-header bg-success-subtle"><i class="bi bi-check-circle me-2"></i>{_'claude.belongs.title'}</div>
+								<ul class="list-group list-group-flush small">
+									<li n:foreach="[1, 2, 3, 4] as $i" class="list-group-item">{_"claude.belongs.$i"}</li>
+								</ul>
+							</div>
+						</div>
+						<div class="col-12 col-md-6">
+							<div class="card h-100 border-danger-subtle">
+								<div class="card-header bg-danger-subtle"><i class="bi bi-x-circle me-2"></i>{_'claude.notBelongs.title'}</div>
+								<ul class="list-group list-group-flush small">
+									<li n:foreach="[1, 2, 3, 4] as $i" class="list-group-item">{_"claude.notBelongs.$i"}</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+
+					<h3 class="h5 mb-3">{_'claude.levels.title'}</h3>
+					<div class="list-group mb-4">
+						<div n:foreach="[
+								'user' => ['~/.claude/CLAUDE.md', 'person'],
+								'shared' => ['../CLAUDE.md', 'collection'],
+								'project' => ['CLAUDE.md', 'folder-check'],
+								'memory' => ['~/.claude/projects/…/memory/', 'bookmark-star'],
+							] as $key => $item" class="list-group-item d-flex gap-3">
+							<i class="bi bi-{$item[1]} fs-5 text-primary"></i>
+							<div>
+								<code class="fw-semibold">{$item[0]}</code>
+								<div class="small text-body-secondary">{_"claude.levels.$key"}</div>
+							</div>
+						</div>
+					</div>
+
+					<h3 class="h5 mb-3">{_'claude.workflow.title'}</h3>
+					<ul class="nav nav-tabs" role="tablist">
+						<li n:foreach="['start', 'maintain', 'prompts'] as $tab" class="nav-item" role="presentation">
+							<button n:class="nav-link, $iterator->first ? active" id="claude-tab-{$tab}" data-bs-toggle="tab" data-bs-target="#claude-{$tab}"
+								type="button" role="tab" aria-controls="claude-{$tab}" aria-selected="{$iterator->first ? 'true' : 'false'}">{_"claude.workflow.$tab.title"}</button>
+						</li>
+					</ul>
+					<div class="tab-content border border-top-0 rounded-bottom p-3 mb-3">
+						<div class="tab-pane fade show active" id="claude-start" role="tabpanel" aria-labelledby="claude-tab-start">
+							<ol class="small mb-3">
+								<li n:foreach="[1, 2, 3] as $i" class="mb-1">{_"claude.workflow.start.$i"}</li>
+							</ol>
+<pre class="home-code mb-0"><code>cd framework
+claude
+<span class="text-secondary"># {_'claude.workflow.start.comment'}</span>
+/init
+/memory</code></pre>
+						</div>
+						<div class="tab-pane fade" id="claude-maintain" role="tabpanel" aria-labelledby="claude-tab-maintain">
+							<ul class="small mb-0">
+								<li n:foreach="[1, 2, 3, 4] as $i" class="mb-1">{_"claude.workflow.maintain.$i"}</li>
+							</ul>
+						</div>
+						<div class="tab-pane fade" id="claude-prompts" role="tabpanel" aria-labelledby="claude-tab-prompts">
+							<p class="small text-body-secondary">{_'claude.workflow.prompts.intro'}</p>
+							<div class="d-grid gap-2">
+								<div n:foreach="[1, 2, 3, 4, 5] as $i" class="home-prompt small">
+									<i class="bi bi-chat-left-text me-2 text-primary"></i>{_"claude.workflow.prompts.$i"}
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="alert alert-info small"><i class="bi bi-lightbulb me-2"></i>{_'claude.tip'}</div>
+				</section>
 			</div>
 		</div>
 	</div>

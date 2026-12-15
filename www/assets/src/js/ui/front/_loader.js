@@ -1,7 +1,9 @@
+import home from "./home";
 import sign from "./sign";
 
 export default function(scope) {
 	const mapper = {
+		home: home,
 		sign: sign
 	}
 
